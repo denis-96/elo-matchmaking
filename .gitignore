@@ -1,0 +1,12 @@
+# Local Python & Postgres runtime artifacts
+.venv/
+.pgdata/
+.pgbin/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.log
+
+# Report kept local only
+docs/
