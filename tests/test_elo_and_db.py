@@ -294,6 +294,21 @@ def test_complete_match_atomicity_and_rating_history_audit_trail(
             player2_id=p2["player_id"],
             submitted_by="test_ref",
         )
+        with pytest.raises(psycopg.errors.RaiseException, match="rating event for every participant"):
+            with conn.transaction(), conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE match_participants
+                    SET outcome = CASE WHEN side = 1 THEN 'win' ELSE 'loss' END
+                    WHERE match_id = %s
+                    """,
+                    (chess_match["match_id"],),
+                )
+                cur.execute(
+                    "UPDATE matches SET status = 'completed', completed_at = NOW() WHERE match_id = %s",
+                    (chess_match["match_id"],),
+                )
+                cur.execute("SET CONSTRAINTS trg_matches_completed_consistency IMMEDIATE")
         completed = complete_match(
             conn,
             match_id=chess_match["match_id"],
@@ -528,8 +543,11 @@ def test_concurrent_matchmaking_skip_locked_never_double_matches(
 # =============================================================================
 
 
-def test_fastapi_endpoints_smoke(isolated_db_schema: str) -> None:
+def test_fastapi_endpoints_smoke(isolated_db_schema: str, monkeypatch: pytest.MonkeyPatch) -> None:
     tag = _unique_tag()
+    monkeypatch.setenv("ELO_OPERATOR_TOKEN", "local-test-operator-token")
+    monkeypatch.setenv("ELO_OPERATOR_NAME", "api_test_ref")
+    operator_headers = {"Authorization": "Bearer local-test-operator-token"}
     client = TestClient(app)
 
     # 1) /health
@@ -579,19 +597,25 @@ def test_fastapi_endpoints_smoke(isolated_db_schema: str) -> None:
     )
     assert q2.status_code == 201
 
-    mm_resp = client.post("/matchmaking/run", json={"game_code": "table_tennis_1v1"})
+    mm_resp = client.post(
+        "/matchmaking/run", json={"game_code": "table_tennis_1v1"}, headers=operator_headers
+    )
     assert mm_resp.status_code == 200
     mm_data = mm_resp.json()
     assert mm_data["matched"] is True
     mm_match_id = mm_data["match"]["match_id"]
 
     # Complete the matchmade Table Tennis match
+    denied = client.post(f"/matches/{mm_match_id}/complete", json={"winner_side": 1})
+    assert denied.status_code == 401
     comp_mm = client.post(
         f"/matches/{mm_match_id}/complete",
-        json={"winner_side": 1, "submitted_by": "api_smoke"},
+        json={"winner_side": 1},
+        headers=operator_headers,
     )
     assert comp_mm.status_code == 200
     assert comp_mm.json()["status"] == "completed"
+    assert comp_mm.json()["submitted_by"] == "api_test_ref"
 
     # 4) /matches/manual + /matches/{match_id}/complete
     manual_resp = client.post(
@@ -600,16 +624,17 @@ def test_fastapi_endpoints_smoke(isolated_db_schema: str) -> None:
             "game_code": "chess_blitz",
             "player1_id": p1_id,
             "player2_id": p2_id,
-            "submitted_by": "api_ref",
             "status": "scheduled",
         },
+        headers=operator_headers,
     )
     assert manual_resp.status_code == 201
     manual_match_id = manual_resp.json()["match_id"]
 
     comp_manual = client.post(
         f"/matches/{manual_match_id}/complete",
-        json={"winner_side": None, "submitted_by": "api_ref"},
+        json={"winner_side": None},
+        headers=operator_headers,
     )
     assert comp_manual.status_code == 200
     assert comp_manual.json()["status"] == "completed"
@@ -617,7 +642,8 @@ def test_fastapi_endpoints_smoke(isolated_db_schema: str) -> None:
     # Re-completing returns 409 Conflict
     comp_again = client.post(
         f"/matches/{manual_match_id}/complete",
-        json={"winner_side": 1, "submitted_by": "api_ref"},
+        json={"winner_side": 1},
+        headers=operator_headers,
     )
     assert comp_again.status_code == 409
 
