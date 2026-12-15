@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from os import getenv
+from secrets import compare_digest
 from typing import Annotated, Any, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, Query, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security, status
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
 from app.db import get_db_dependency
@@ -31,6 +34,28 @@ app = FastAPI(
 )
 
 DbConn = Annotated[psycopg.Connection, Depends(get_db_dependency)]
+operator_bearer = HTTPBearer(auto_error=False)
+
+
+def require_operator(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Security(operator_bearer)],
+) -> str:
+    token = getenv("ELO_OPERATOR_TOKEN", "")
+    operator = getenv("ELO_OPERATOR_NAME", "api_operator").strip()
+    if not token or not 1 <= len(operator) <= 100:
+        raise HTTPException(status_code=503, detail="Operator access is not configured")
+    if credentials is None or not compare_digest(
+        credentials.credentials.encode("utf-8"), token.encode("utf-8")
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="An operator bearer token is required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return operator
+
+
+Operator = Annotated[str, Depends(require_operator)]
 
 
 @app.exception_handler(NotFoundError)
@@ -108,13 +133,11 @@ class RunMatchmakingRequest(GameTargetMixin):
 class CreateManualMatchRequest(GameTargetMixin):
     player1_id: int = Field(..., ge=1)
     player2_id: int = Field(..., ge=1)
-    submitted_by: str = Field(default="api_operator", min_length=1, max_length=100)
     status: Literal["scheduled", "in_progress"] = "in_progress"
 
 
 class CompleteMatchRequest(BaseModel):
     winner_side: Literal[1, 2] | None = None
-    submitted_by: str = Field(default="api_operator", min_length=1, max_length=100)
 
 
 @app.get("/health")
@@ -150,7 +173,7 @@ def api_enqueue_player(payload: EnqueuePlayerRequest, conn: DbConn) -> dict[str,
     )
 
 
-@app.post("/matchmaking/run")
+@app.post("/matchmaking/run", dependencies=[Depends(require_operator)])
 def api_run_matchmaking(payload: RunMatchmakingRequest, conn: DbConn) -> dict[str, Any]:
     """Attempt to atomically pair two compatible waiting players for the given game."""
     resolved_game_id = payload.resolve_game_id(conn)
@@ -168,6 +191,7 @@ def api_run_matchmaking(payload: RunMatchmakingRequest, conn: DbConn) -> dict[st
 @app.post("/matches/manual", status_code=status.HTTP_201_CREATED)
 def api_create_manual_match(
     payload: CreateManualMatchRequest,
+    operator: Operator,
     conn: DbConn,
 ) -> dict[str, Any]:
     """Create a manual scheduled or in-progress 1v1 match."""
@@ -177,7 +201,7 @@ def api_create_manual_match(
         game_id=resolved_game_id,
         player1_id=payload.player1_id,
         player2_id=payload.player2_id,
-        submitted_by=payload.submitted_by,
+        submitted_by=operator,
         status=payload.status,
     )
 
@@ -186,6 +210,7 @@ def api_create_manual_match(
 def api_complete_match(
     match_id: int,
     payload: CompleteMatchRequest,
+    operator: Operator,
     conn: DbConn,
 ) -> dict[str, Any]:
     """Finalize a match, update Elo ratings and calibration state, and write audit history."""
@@ -193,7 +218,7 @@ def api_complete_match(
         conn,
         match_id=match_id,
         winner_side=payload.winner_side,
-        submitted_by=payload.submitted_by,
+        submitted_by=operator,
     )
 
 
