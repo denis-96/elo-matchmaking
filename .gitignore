@@ -7,6 +7,3 @@ __pycache__/
 .pytest_cache/
 .env
 *.log
-
-# Report kept local only
-docs/
