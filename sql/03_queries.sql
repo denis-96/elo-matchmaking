@@ -105,7 +105,13 @@ ROLLBACK;
 -- -----------------------------------------------------------------------------
 BEGIN;
 
-WITH oldest_ticket AS (
+WITH search_scope AS (
+    SELECT g.game_id, s.season_id, 50 AS expand_tolerance_per_minute
+    FROM games g
+    CROSS JOIN seasons s
+    WHERE g.code = 'chess_blitz' AND s.is_active
+),
+oldest_ticket AS (
     SELECT
         mq.queue_entry_id,
         mq.player_id,
@@ -114,21 +120,19 @@ WITH oldest_ticket AS (
         mq.rating_snapshot,
         mq.max_rating_diff,
         mq.enqueued_at,
-        LEAST(
-            400,
-            mq.max_rating_diff + FLOOR(EXTRACT(EPOCH FROM (NOW() - mq.enqueued_at)) / 30)::INTEGER * 25
-        ) AS effective_diff
+        scope.expand_tolerance_per_minute
     FROM matchmaking_queue mq
+    JOIN search_scope scope USING (game_id, season_id)
     WHERE mq.status = 'waiting'
     ORDER BY mq.enqueued_at ASC, mq.queue_entry_id ASC
     LIMIT 1
-    FOR UPDATE SKIP LOCKED
+    FOR UPDATE OF mq SKIP LOCKED
 )
 SELECT
     q1.queue_entry_id                              AS requester_entry_id,
     p1.username                                    AS requester_username,
     q1.rating_snapshot                             AS requester_rating,
-    q1.effective_diff                              AS requester_effective_diff,
+    q1.max_rating_diff                             AS requester_base_diff,
     q2.queue_entry_id                              AS opponent_entry_id,
     p2.username                                    AS opponent_username,
     q2.rating_snapshot                             AS opponent_rating,
@@ -150,14 +154,15 @@ LEFT JOIN LATERAL (
       AND mq2.season_id = q1.season_id
       AND mq2.player_id <> q1.player_id
       AND mq2.status    = 'waiting'
-      AND mq2.rating_snapshot BETWEEN (q1.rating_snapshot - q1.effective_diff)
-                                  AND (q1.rating_snapshot + q1.effective_diff)
       AND ABS(q1.rating_snapshot - mq2.rating_snapshot)
-          <= LEAST(
-              400,
-              mq2.max_rating_diff + FLOOR(EXTRACT(EPOCH FROM (NOW() - mq2.enqueued_at)) / 30)::INTEGER * 25
-          )
-    ORDER BY ABS(q1.rating_snapshot - mq2.rating_snapshot) ASC, mq2.enqueued_at ASC
+          <= LEAST(q1.max_rating_diff, mq2.max_rating_diff)
+             + GREATEST(
+                 0,
+                 FLOOR(EXTRACT(EPOCH FROM (NOW() - LEAST(q1.enqueued_at, mq2.enqueued_at))) / 60)
+                 * q1.expand_tolerance_per_minute
+             )
+    ORDER BY ABS(q1.rating_snapshot - mq2.rating_snapshot) ASC,
+             mq2.enqueued_at ASC, mq2.queue_entry_id ASC
     LIMIT 1
     FOR UPDATE OF mq2 SKIP LOCKED
 ) q2 ON TRUE
@@ -259,7 +264,7 @@ SELECT
     pr.is_calibrated,
     rt.name                                                       AS tier_name,
     1 + (
-        SELECT COUNT(*)
+        SELECT COUNT(DISTINCT (pr2.current_rating, pr2.wins))
         FROM player_ratings pr2
         WHERE pr2.game_id = pr.game_id
           AND pr2.season_id = pr.season_id
@@ -276,6 +281,24 @@ LEFT JOIN rank_tiers rt     ON pr.current_rating >= rt.min_rating
                            AND (rt.max_rating IS NULL OR pr.current_rating <= rt.max_rating)
 WHERE p.username = 'gm_kaspar'
 ORDER BY s.is_active DESC NULLS LAST, g.code;
+
+-- -----------------------------------------------------------------------------
+-- Query 8 [DELETE]: Remove an unused draft game with no dependent records
+-- Запрос 8 [DELETE]: Удаление неиспользуемого черновика дисциплины
+-- -----------------------------------------------------------------------------
+BEGIN;
+
+INSERT INTO games (code, name)
+VALUES ('demo_unused_draft', 'Demo unused draft');
+
+DELETE FROM games g
+WHERE g.code = 'demo_unused_draft'
+  AND NOT EXISTS (SELECT 1 FROM matches m WHERE m.game_id = g.game_id)
+  AND NOT EXISTS (SELECT 1 FROM player_ratings pr WHERE pr.game_id = g.game_id)
+  AND NOT EXISTS (SELECT 1 FROM matchmaking_queue mq WHERE mq.game_id = g.game_id)
+RETURNING g.game_id, g.code;
+
+ROLLBACK;
 
 
 -- =============================================================================
@@ -314,7 +337,7 @@ FROM player_ratings pr
 JOIN players p     ON p.player_id  = pr.player_id
 JOIN games g       ON g.game_id    = pr.game_id
 JOIN seasons s     ON s.season_id  = pr.season_id
-JOIN rank_tiers rt ON pr.current_rating >= rt.min_rating
+LEFT JOIN rank_tiers rt ON pr.current_rating >= rt.min_rating
                   AND (rt.max_rating IS NULL OR pr.current_rating <= rt.max_rating)
 WHERE s.is_active = TRUE
 ORDER BY g.code, rank_in_game, p.username;

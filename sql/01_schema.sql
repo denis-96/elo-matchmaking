@@ -38,33 +38,10 @@ CREATE TABLE rank_tiers (
     name       VARCHAR(80) NOT NULL UNIQUE,
     min_rating INTEGER     NOT NULL CHECK (min_rating >= 0),
     max_rating INTEGER     CHECK (max_rating IS NULL OR max_rating > min_rating),
-    tier_order SMALLINT    NOT NULL UNIQUE CHECK (tier_order >= 1)
+    tier_order SMALLINT    NOT NULL UNIQUE CHECK (tier_order >= 1),
+    CONSTRAINT excl_rank_tiers_overlap
+        EXCLUDE USING gist ((int8range(min_rating::BIGINT, max_rating::BIGINT, '[]')) WITH &&)
 );
-
-CREATE OR REPLACE FUNCTION fn_rank_tiers_no_overlap()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-AS $$
-BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM rank_tiers rt
-        WHERE (TG_OP = 'INSERT' OR rt.tier_id <> OLD.tier_id)
-          AND NEW.min_rating <= COALESCE(rt.max_rating, 2147483647)
-          AND rt.min_rating <= COALESCE(NEW.max_rating, 2147483647)
-    ) THEN
-        RAISE EXCEPTION 'Rank tier rating interval [%, %] overlaps with an existing tier',
-            NEW.min_rating, COALESCE(NEW.max_rating::TEXT, 'infinity');
-    END IF;
-
-    RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER trg_rank_tiers_no_overlap
-    BEFORE INSERT OR UPDATE ON rank_tiers
-    FOR EACH ROW
-    EXECUTE FUNCTION fn_rank_tiers_no_overlap();
 
 -- 4. players
 CREATE TABLE players (
@@ -208,6 +185,20 @@ BEGIN
         (v_side2_win = v_team_size AND v_side1_loss = v_team_size)
     ) THEN
         RAISE EXCEPTION 'Completed match (match_id=%) must have one winning side and one losing side',
+            NEW.match_id;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM match_participants mp
+        WHERE mp.match_id = NEW.match_id
+          AND NOT EXISTS (
+              SELECT 1
+              FROM rating_history rh
+              WHERE rh.match_id = mp.match_id AND rh.player_id = mp.player_id
+          )
+    ) THEN
+        RAISE EXCEPTION 'Completed match (match_id=%) must have a rating event for every participant',
             NEW.match_id;
     END IF;
 
@@ -373,6 +364,29 @@ CREATE TABLE rating_history (
 CREATE UNIQUE INDEX uq_rating_history_match_player
     ON rating_history (match_id, player_id)
     WHERE match_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_rating_history_match_completed()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM matches
+        WHERE match_id = NEW.match_id AND status = 'completed'
+    ) THEN
+        RAISE EXCEPTION 'A rating event requires a completed match (match_id=%)', NEW.match_id;
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE CONSTRAINT TRIGGER trg_rating_history_match_completed
+    AFTER INSERT ON rating_history
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW
+    WHEN (NEW.event_type = 'match')
+    EXECUTE FUNCTION fn_rating_history_match_completed();
 
 CREATE INDEX idx_rating_history_player_timeline
     ON rating_history (player_id, game_id, season_id, history_id);

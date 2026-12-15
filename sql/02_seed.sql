@@ -95,48 +95,48 @@ BEGIN
 
     -- Player Ratings: Season 1 (Chess Blitz)
     INSERT INTO player_ratings (player_id, game_id, season_id, current_rating, peak_rating, games_played, wins, losses, draws, is_calibrated, updated_at) VALUES
-        (v_p_kaspar, v_g_chess, v_s1, 1220, 1220, 2, 1, 0, 1, FALSE, '2026-05-15 18:20:00+00'),
-        (v_p_li,     v_g_chess, v_s1, 1180, 1200, 1, 0, 1, 0, FALSE, '2026-05-10 14:10:00+00'),
-        (v_p_nova,   v_g_chess, v_s1, 1200, 1200, 1, 0, 0, 1, FALSE, '2026-05-15 18:20:00+00');
+        (v_p_kaspar, v_g_chess, v_s1, 1219, 1220, 2, 1, 0, 1, FALSE, '2026-05-15 18:20:00+00'),
+        (v_p_li, v_g_chess, v_s1, 1180, 1200, 1, 0, 1, 0, FALSE, '2026-05-10 14:10:00+00'),
+        (v_p_nova, v_g_chess, v_s1, 1201, 1201, 1, 0, 0, 1, FALSE, '2026-05-15 18:20:00+00');
 
     -- Player Ratings: Season 2 (Chess Blitz)
     INSERT INTO player_ratings (player_id, game_id, season_id, current_rating, peak_rating, games_played, wins, losses, draws, is_calibrated, updated_at) VALUES
-        (v_p_kaspar, v_g_chess, v_s2, 2120, 2120, 1, 1, 0, 0, TRUE,  '2026-08-01 12:15:00+00'),
-        (v_p_li,     v_g_chess, v_s2, 1840, 1840, 1, 1, 0, 0, TRUE,  '2026-08-02 15:30:00+00'),
-        (v_p_nova,   v_g_chess, v_s2, 1520, 1520, 2, 1, 1, 0, FALSE, '2026-08-03 19:45:00+00'),
-        (v_p_vortex, v_g_chess, v_s2, 1160, 1200, 1, 0, 1, 0, FALSE, '2026-08-02 15:30:00+00'),
-        (v_p_rookie, v_g_chess, v_s2,  960, 1000, 1, 0, 1, 0, FALSE, '2026-08-03 19:45:00+00'),
+        (v_p_kaspar, v_g_chess, v_s2, 1220, 1220, 1, 1, 0, 0, FALSE, '2026-08-01 12:15:00+00'),
+        (v_p_li, v_g_chess, v_s2, 1220, 1220, 1, 1, 0, 0, FALSE, '2026-08-02 15:30:00+00'),
+        (v_p_nova, v_g_chess, v_s2, 1201, 1201, 2, 1, 1, 0, FALSE, '2026-08-03 19:45:00+00'),
+        (v_p_vortex, v_g_chess, v_s2, 1180, 1200, 1, 0, 1, 0, FALSE, '2026-08-02 15:30:00+00'),
+        (v_p_rookie, v_g_chess, v_s2, 1179, 1200, 1, 0, 1, 0, FALSE, '2026-08-03 19:45:00+00'),
         (v_p_shadow, v_g_chess, v_s2, 1200, 1200, 0, 0, 0, 0, FALSE, '2026-07-10 09:00:00+00');
 
     -- Player Ratings: Season 2 (Street Fighter 6)
     INSERT INTO player_ratings (player_id, game_id, season_id, current_rating, peak_rating, games_played, wins, losses, draws, is_calibrated, updated_at) VALUES
-        (v_p_ryu,  v_g_sf6, v_s2, 1548, 1548, 2, 2, 0, 0, TRUE,  '2026-08-05 20:20:00+00'),
-        (v_p_ken,  v_g_sf6, v_s2, 1276, 1300, 1, 0, 1, 0, FALSE, '2026-08-04 17:20:00+00'),
-        (v_p_chun, v_g_sf6, v_s2, 1176, 1200, 1, 0, 1, 0, FALSE, '2026-08-05 20:20:00+00'),
-        (v_p_fox,  v_g_sf6, v_s2, 1200, 1200, 0, 0, 0, 0, FALSE, '2026-07-15 11:00:00+00');
+        (v_p_ryu, v_g_sf6, v_s2, 1246, 1246, 2, 2, 0, 0, FALSE, '2026-08-05 20:20:00+00'),
+        (v_p_ken, v_g_sf6, v_s2, 1176, 1200, 1, 0, 1, 0, FALSE, '2026-08-04 17:20:00+00'),
+        (v_p_chun, v_g_sf6, v_s2, 1178, 1200, 1, 0, 1, 0, FALSE, '2026-08-05 20:20:00+00'),
+        (v_p_fox, v_g_sf6, v_s2, 1200, 1200, 0, 0, 0, 0, FALSE, '2026-07-15 11:00:00+00');
 
     -- Player Ratings: Season 2 (Table Tennis 1v1)
     INSERT INTO player_ratings (player_id, game_id, season_id, current_rating, peak_rating, games_played, wins, losses, draws, is_calibrated, updated_at) VALUES
-        (v_p_spin, v_g_tt, v_s2, 1316, 1316, 1, 1, 0, 0, FALSE, '2026-08-06 16:15:00+00'),
-        (v_p_zen,  v_g_tt, v_s2, 1184, 1200, 1, 0, 1, 0, FALSE, '2026-08-06 16:15:00+00');
+        (v_p_spin, v_g_tt, v_s2, 1216, 1216, 1, 1, 0, 0, FALSE, '2026-08-06 16:15:00+00'),
+        (v_p_zen, v_g_tt, v_s2, 1184, 1200, 1, 0, 1, 0, FALSE, '2026-08-06 16:15:00+00');
 
     -- Season Init entries in rating_history
     INSERT INTO rating_history (player_id, game_id, season_id, event_type, match_id, rating_before, rating_after, rating_delta, k_factor_used, was_calibration, recorded_at) VALUES
         (v_p_kaspar, v_g_chess, v_s1, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-01-01 00:05:00+00'),
-        (v_p_li,     v_g_chess, v_s1, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-01-01 00:05:00+00'),
-        (v_p_nova,   v_g_chess, v_s1, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-01-01 00:05:00+00'),
-        (v_p_kaspar, v_g_chess, v_s2, 'season_init', NULL, 2100, 2100, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_li,     v_g_chess, v_s2, 'season_init', NULL, 1820, 1820, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_nova,   v_g_chess, v_s2, 'season_init', NULL, 1500, 1500, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_li, v_g_chess, v_s1, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-01-01 00:05:00+00'),
+        (v_p_nova, v_g_chess, v_s1, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-01-01 00:05:00+00'),
+        (v_p_kaspar, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_li, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_nova, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
         (v_p_vortex, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_rookie, v_g_chess, v_s2, 'season_init', NULL, 1000, 1000, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_rookie, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
         (v_p_shadow, v_g_chess, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-10 09:00:00+00'),
-        (v_p_ryu,    v_g_sf6,   v_s2, 'season_init', NULL, 1500, 1500, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_ken,    v_g_sf6,   v_s2, 'season_init', NULL, 1300, 1300, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_chun,   v_g_sf6,   v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_fox,    v_g_sf6,   v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-15 11:00:00+00'),
-        (v_p_spin,   v_g_tt,    v_s2, 'season_init', NULL, 1300, 1300, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
-        (v_p_zen,    v_g_tt,    v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00');
+        (v_p_ryu, v_g_sf6, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_ken, v_g_sf6, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_chun, v_g_sf6, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_fox, v_g_sf6, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-15 11:00:00+00'),
+        (v_p_spin, v_g_tt, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00'),
+        (v_p_zen, v_g_tt, v_s2, 'season_init', NULL, 1200, 1200, 0, NULL, FALSE, '2026-07-01 00:05:00+00');
 
     -- Matches: insert as in_progress/scheduled first so match_participants trigger allows inserting participants,
     -- then transition completed matches to status = 'completed'.
@@ -213,41 +213,41 @@ BEGIN
     UPDATE matches SET status = 'completed', submitted_by = 'matchmaker', completed_at = '2026-08-05 20:20:00+00' WHERE match_id = v_m8;
     UPDATE matches SET status = 'completed', submitted_by = 'matchmaker', completed_at = '2026-08-06 16:15:00+00' WHERE match_id = v_m10;
 
-    -- Match Rating History (consistent with player_ratings)
+    -- Match history replayed with app.elo from the discipline's default rating
     INSERT INTO rating_history (player_id, game_id, season_id, event_type, match_id, rating_before, rating_after, rating_delta, k_factor_used, was_calibration, recorded_at) VALUES
         -- M1 (S1 chess_blitz)
-        (v_p_kaspar, v_g_chess, v_s1, 'match', v_m1, 1200, 1220,  20, 40, TRUE, '2026-05-10 14:10:00+00'),
-        (v_p_li,     v_g_chess, v_s1, 'match', v_m1, 1200, 1180, -20, 40, TRUE, '2026-05-10 14:10:00+00'),
+        (v_p_kaspar, v_g_chess, v_s1, 'match', v_m1, 1200, 1220, 20, 40, TRUE, '2026-05-10 14:10:00+00'),
+        (v_p_li, v_g_chess, v_s1, 'match', v_m1, 1200, 1180, -20, 40, TRUE, '2026-05-10 14:10:00+00'),
         -- M2 (S1 chess_blitz draw)
-        (v_p_kaspar, v_g_chess, v_s1, 'match', v_m2, 1220, 1220,   0, 40, TRUE, '2026-05-15 18:20:00+00'),
-        (v_p_nova,   v_g_chess, v_s1, 'match', v_m2, 1200, 1200,   0, 40, TRUE, '2026-05-15 18:20:00+00'),
+        (v_p_kaspar, v_g_chess, v_s1, 'match', v_m2, 1220, 1219, -1, 40, TRUE, '2026-05-15 18:20:00+00'),
+        (v_p_nova, v_g_chess, v_s1, 'match', v_m2, 1200, 1201, 1, 40, TRUE, '2026-05-15 18:20:00+00'),
         -- M3 (S2 chess_blitz)
-        (v_p_kaspar, v_g_chess, v_s2, 'match', v_m3, 2100, 2120,  20, 20, FALSE, '2026-08-01 12:15:00+00'),
-        (v_p_nova,   v_g_chess, v_s2, 'match', v_m3, 1500, 1480, -20, 40, TRUE,  '2026-08-01 12:15:00+00'),
+        (v_p_kaspar, v_g_chess, v_s2, 'match', v_m3, 1200, 1220, 20, 40, TRUE, '2026-08-01 12:15:00+00'),
+        (v_p_nova, v_g_chess, v_s2, 'match', v_m3, 1200, 1180, -20, 40, TRUE, '2026-08-01 12:15:00+00'),
         -- M4 (S2 chess_blitz)
-        (v_p_li,     v_g_chess, v_s2, 'match', v_m4, 1820, 1840,  20, 20, FALSE, '2026-08-02 15:30:00+00'),
-        (v_p_vortex, v_g_chess, v_s2, 'match', v_m4, 1200, 1160, -40, 40, TRUE,  '2026-08-02 15:30:00+00'),
+        (v_p_li, v_g_chess, v_s2, 'match', v_m4, 1200, 1220, 20, 40, TRUE, '2026-08-02 15:30:00+00'),
+        (v_p_vortex, v_g_chess, v_s2, 'match', v_m4, 1200, 1180, -20, 40, TRUE, '2026-08-02 15:30:00+00'),
         -- M5 (S2 chess_blitz)
-        (v_p_nova,   v_g_chess, v_s2, 'match', v_m5, 1480, 1520,  40, 40, TRUE,  '2026-08-03 19:45:00+00'),
-        (v_p_rookie, v_g_chess, v_s2, 'match', v_m5, 1000,  960, -40, 40, TRUE,  '2026-08-03 19:45:00+00'),
+        (v_p_nova, v_g_chess, v_s2, 'match', v_m5, 1180, 1201, 21, 40, TRUE, '2026-08-03 19:45:00+00'),
+        (v_p_rookie, v_g_chess, v_s2, 'match', v_m5, 1200, 1179, -21, 40, TRUE, '2026-08-03 19:45:00+00'),
         -- M7 (S2 street_fighter_6)
-        (v_p_ryu,    v_g_sf6,   v_s2, 'match', v_m7, 1500, 1524,  24, 24, FALSE, '2026-08-04 17:20:00+00'),
-        (v_p_ken,    v_g_sf6,   v_s2, 'match', v_m7, 1300, 1276, -24, 48, TRUE,  '2026-08-04 17:20:00+00'),
+        (v_p_ryu, v_g_sf6, v_s2, 'match', v_m7, 1200, 1224, 24, 48, TRUE, '2026-08-04 17:20:00+00'),
+        (v_p_ken, v_g_sf6, v_s2, 'match', v_m7, 1200, 1176, -24, 48, TRUE, '2026-08-04 17:20:00+00'),
         -- M8 (S2 street_fighter_6)
-        (v_p_ryu,    v_g_sf6,   v_s2, 'match', v_m8, 1524, 1548,  24, 24, FALSE, '2026-08-05 20:20:00+00'),
-        (v_p_chun,   v_g_sf6,   v_s2, 'match', v_m8, 1200, 1176, -24, 48, TRUE,  '2026-08-05 20:20:00+00'),
+        (v_p_ryu, v_g_sf6, v_s2, 'match', v_m8, 1224, 1246, 22, 48, TRUE, '2026-08-05 20:20:00+00'),
+        (v_p_chun, v_g_sf6, v_s2, 'match', v_m8, 1200, 1178, -22, 48, TRUE, '2026-08-05 20:20:00+00'),
         -- M10 (S2 table_tennis_1v1)
-        (v_p_spin,   v_g_tt,    v_s2, 'match', v_m10, 1300, 1316,  16, 32, TRUE, '2026-08-06 16:15:00+00'),
-        (v_p_zen,    v_g_tt,    v_s2, 'match', v_m10, 1200, 1184, -16, 32, TRUE, '2026-08-06 16:15:00+00');
+        (v_p_spin, v_g_tt, v_s2, 'match', v_m10, 1200, 1216, 16, 32, TRUE, '2026-08-06 16:15:00+00'),
+        (v_p_zen, v_g_tt, v_s2, 'match', v_m10, 1200, 1184, -16, 32, TRUE, '2026-08-06 16:15:00+00');
 
     -- Matchmaking Queue: 2 historical matched entries + 4 waiting entries
     INSERT INTO matchmaking_queue (player_id, game_id, season_id, rating_snapshot, max_rating_diff, status, matched_match_id, enqueued_at, resolved_at) VALUES
-        (v_p_ryu,    v_g_sf6,   v_s2, 1500, 250, 'matched', v_m7, '2026-08-04 16:58:00+00', '2026-08-04 17:00:00+00'),
-        (v_p_ken,    v_g_sf6,   v_s2, 1300, 250, 'matched', v_m7, '2026-08-04 16:59:10+00', '2026-08-04 17:00:00+00'),
-        (v_p_vortex, v_g_chess, v_s2, 1160, 150, 'waiting', NULL, '2026-08-11 10:00:00+00', NULL),
-        (v_p_rookie, v_g_chess, v_s2,  960, 250, 'waiting', NULL, '2026-08-11 10:02:00+00', NULL),
+        (v_p_ryu, v_g_sf6, v_s2, 1200, 250, 'matched', v_m7, '2026-08-04 16:58:00+00', '2026-08-04 17:00:00+00'),
+        (v_p_ken, v_g_sf6, v_s2, 1200, 250, 'matched', v_m7, '2026-08-04 16:59:10+00', '2026-08-04 17:00:00+00'),
+        (v_p_vortex, v_g_chess, v_s2, 1180, 150, 'waiting', NULL, '2026-08-11 10:00:00+00', NULL),
+        (v_p_rookie, v_g_chess, v_s2, 1179, 250, 'waiting', NULL, '2026-08-11 10:02:00+00', NULL),
         (v_p_shadow, v_g_chess, v_s2, 1200, 100, 'waiting', NULL, '2026-08-11 10:03:30+00', NULL),
-        (v_p_fox,    v_g_sf6,   v_s2, 1200, 150, 'waiting', NULL, '2026-08-11 10:05:00+00', NULL);
+        (v_p_fox, v_g_sf6, v_s2, 1200, 150, 'waiting', NULL, '2026-08-11 10:05:00+00', NULL);
 END;
 $$;
 
